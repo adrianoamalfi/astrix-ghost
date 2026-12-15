@@ -224,7 +224,7 @@
     "axe-core": "^4.14.0",
     "browser-sync": "^3.0.3",
     "concurrently": "^9.2.5",
-    "cssnano": "^7.0.6",
+    "cssnano": "^10.1.1",
     "esbuild": "^0.25.5",
     "eslint": "^10.14.0",
     "globals": "^17.14.0",
