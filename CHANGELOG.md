@@ -3,7 +3,7 @@
 All notable changes to Astrix. Downloadable theme packages live on the
 [releases page](https://github.com/adrianoamalfi/astrix-ghost/releases).
 
-## 0.7.0 — Photos (unreleased)
+## 0.7.0 — Photos
 
 Posts tagged `#photos` get their own index and photo reader. See
 `routes.example.yaml` for the optional collection setup; without it the theme
