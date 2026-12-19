@@ -89,6 +89,14 @@ try {
   assert.equal(await page.$$eval('#gh-content figure', (n) => n.length), 1, 'bookmark stays');
   assert.match(await page.$eval('#gh-content', (n) => n.textContent), /Text stays/);
   assert.equal(await page.$eval('[data-photo-count]', (n) => n.textContent), '5 photos');
+  const active = '.gh-filmstrip button[aria-current="true"]';
+  assert.equal(await page.$$eval('.gh-filmstrip button', (items) => items.length), 5);
+  await page.click('.gh-filmstrip button:nth-child(3)');
+  assert.equal(await page.$eval(active, (n) => n.getAttribute('aria-label')), 'Photo 3 of 5');
+  await page.keyboard.press('End');
+  assert.equal(await page.$eval('[data-photo-status]', (n) => n.textContent), 'Photo 5 of 5');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.$eval(active, (n) => n.getAttribute('aria-label')), 'Photo 4 of 5');
   await page.close();
 
   // Grid card: controls act on their own slider and never open the post

@@ -5,8 +5,36 @@ All notable changes to Astrix. Downloadable theme packages live on the
 
 ## 0.7.0 — Photos (unreleased)
 
-Posts tagged `#photos` have their own index and photo viewer. See
-`routes.example.yaml` for the optional collection setup.
+Posts tagged `#photos` get their own index and photo reader. See
+`routes.example.yaml` for the optional collection setup; without it the theme
+renders as before.
+
+### New
+
+- **Photos index.** `photos.hbs` shows photo posts as an uncropped grid with
+  gallery counts, infinite scroll and classic pagination as the no-JS fallback.
+  Returning from a story restores the loaded batches and the scroll position.
+- **Photo reader.** A dedicated viewer with swipe, arrow-key navigation, a
+  filmstrip, a single position indicator and previous/next gallery links.
+- **Zoom.** The lightbox zooms photographs 2× (button, click or `+` / `-` / `0`),
+  pans by drag and returns to the selected slide on close.
+- **Translations.** New strings in all seven locales.
+
+### Notes
+
+- Camera data (EXIF) display is not part of this release.
+- On a live site, merge the `/photos/` collection from `routes.example.yaml` into your
+  existing `routes.yaml`, using your current permalink in both collections.
+
+### Maintenance
+
+- Updated the Astryx CLI, core and neutral theme packages to 0.7.29 and rebuilt
+  the vendored tokens and CSS assets.
+- Updated the build and test toolchain: Vitest 5, Puppeteer 26, concurrently 10,
+  postcss-cli 12, postcss-import 17 and cssnano 10.2, plus compatible
+  transitive dependencies.
+- Kept jsdom on 29: version 31 requires Node 22.22.2, above the theme's 22.17
+  minimum.
 
 ## 0.6.1 — Build maintenance
 

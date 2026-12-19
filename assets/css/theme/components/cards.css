@@ -174,7 +174,8 @@
 
 @media (--to-mobile) {
   .gh-feed {
-    gap: var(--spacing-7);
+    /* Full-width cards need only row gaps, even on the 12-column grid. */
+    gap: var(--spacing-7) 0;
     padding-block: var(--spacing-2) var(--spacing-8);
   }
 

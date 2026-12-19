@@ -3,13 +3,11 @@
 {{!-- Photos index. Served at /photos/ by the collection in routes.example.yaml,
       whose filter (tag:hash-photos) is applied before pagination. Posts carry
       the internal tag #photos; they are kept out of every ordinary list. --}}
-<header class="gh-archive-header">
+<header class="gh-archive-header gh-photos-header">
     <div class="gh-archive-inner">
-        {{> "breadcrumbs"}}
-        <span class="u-kicker">{{t "Photos"}}</span>
         <h1 class="gh-archive-title">{{t "Photos"}}</h1>
         <p class="gh-archive-meta">
-            {{plural pagination.total empty=(t "No posts") singular=(t "% post") plural=(t "% posts")}}
+            {{plural pagination.total empty=(t "No galleries") singular=(t "% gallery") plural=(t "% galleries")}}
         </p>
     </div>
 </header>
@@ -17,7 +15,7 @@
 <div class="gh-feed-wrap">
     <h2 class="u-visually-hidden">{{t "Latest photos"}}</h2>
     {{#if posts}}
-        <div class="gh-photo-grid">
+        <div class="gh-photo-grid"{{#unless pagination.prev}} data-feature-first{{/unless}}>
             {{#foreach posts}}
                 {{> "photo-card"}}
             {{/foreach}}

@@ -38,6 +38,101 @@
   background-color: transparent;
 }
 
+.gh-lightbox.is-photo {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  background: black;
+  color: white;
+  overflow: hidden;
+}
+
+.is-photo .gh-lightbox-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.is-photo .gh-lightbox-figure img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 0;
+  cursor: zoom-in;
+}
+
+.is-photo.is-enlarged .gh-lightbox-figure {
+  overflow: auto;
+}
+
+.is-photo.is-enlarged img {
+  width: 200%;
+  height: 200%;
+  cursor: grab;
+}
+
+.is-photo .gh-lightbox-nav,
+.is-photo .gh-lightbox-close,
+.gh-lightbox-zoom,
+.gh-lightbox-position,
+.is-photo figcaption {
+  position: absolute;
+  z-index: 1;
+  background: rgb(0 0 0 / 65%);
+  color: white;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-photo .gh-lightbox-nav,
+.is-photo .gh-lightbox-close,
+.gh-lightbox-zoom {
+  width: calc(var(--spacing-10) + var(--spacing-1));
+  height: calc(var(--spacing-10) + var(--spacing-1));
+  border: thin solid rgb(255 255 255 / 28%);
+  cursor: pointer;
+}
+
+.gh-lightbox-zoom {
+  top: var(--spacing-4);
+  right: var(--spacing-18, 4.5rem);
+}
+
+.gh-lightbox-position {
+  top: var(--spacing-5);
+  left: var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+.is-photo .gh-lightbox-prev {
+  left: var(--spacing-4);
+}
+
+.is-photo .gh-lightbox-next {
+  right: var(--spacing-4);
+}
+
+.is-photo figcaption {
+  bottom: var(--spacing-4);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 60%;
+  padding: var(--spacing-2) var(--spacing-4);
+}
+
+@media (--to-mobile) {
+  .is-photo .gh-lightbox-nav {
+    bottom: var(--spacing-4);
+  }
+}
+
 .gh-lightbox-figure {
   margin: 0;
   max-width: min(1200px, 100%);

@@ -16,7 +16,7 @@ initColorScheme();
 initNav();
 initComments();
 initArchive();
-initInfiniteScroll();
+initInfiniteScroll(initPhotos);
 initBackToTop();
 initSearchShortcut();
 initPhotos();

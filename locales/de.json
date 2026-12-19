@@ -1,4 +1,6 @@
 {
+  "Previous gallery": "Vorherige Galerie",
+  "Next gallery": "Nächste Galerie",
   "Skip to content": "Zum Inhalt springen",
   "Main navigation": "Hauptnavigation",
   "Secondary navigation": "Sekundärnavigation",
@@ -106,6 +108,9 @@
   "Scrollable table": "Scrollbare Tabelle",
   "Photos": "Fotos",
   "Latest photos": "Neueste Fotos",
+  "No galleries": "Keine Galerien",
+  "% gallery": "% Galerie",
+  "% galleries": "% Galerien",
   "No photos yet": "Noch keine Fotos",
   "Photo posts will appear here as soon as they are published.": "Foto-Beiträge erscheinen hier, sobald sie veröffentlicht sind.",
   "Photo slider": "Fotoslider",

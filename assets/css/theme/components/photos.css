@@ -2,18 +2,19 @@
    Both share the slider shell from partials/photo-slider.hbs. */
 .gh-photo-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-6);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--spacing-2);
   width: var(--gh-container-wide);
   margin-inline: auto;
-  padding-block: var(--spacing-4) var(--spacing-10);
+  padding-block: var(--spacing-1) var(--spacing-10);
   min-width: 0;
 }
 
 .gh-photo-card {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
+  gap: var(--spacing-2);
+  padding-bottom: var(--spacing-4);
   min-width: 0;
 }
 
@@ -26,38 +27,66 @@
 }
 
 .gh-photo-card .gh-photo-media {
-  flex: 1;
   min-height: 0;
+  border-radius: var(--radius-inner);
+  outline: var(--gh-media-ring);
+  outline-offset: calc(-1 * var(--border-width));
 }
 
-/* Rows with varying proportions: fixed row height, spans repeat every 7 cards */
-@media (min-width: 641px) {
+.gh-photo-card:has(:focus-visible) .gh-photo-media {
+  outline: medium solid var(--color-text-primary);
+  outline-offset: var(--border-width);
+}
+
+.gh-photo-grid[data-columns] {
+  grid-auto-rows: var(--spacing-1);
+  row-gap: 0;
+  align-items: start;
+}
+
+.gh-photo-grid[data-feature-first] > :first-child {
+  grid-column: span 2;
+}
+
+.gh-photo-grid[data-feature-first] > :first-child .gh-photo-title {
+  font-size: var(--gh-display-3);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--gh-display-tracking);
+  line-height: 1.08;
+}
+
+[data-photo-cover] .gh-photo-media,
+[data-photo-cover] .gh-photo-track,
+[data-photo-cover] .gh-photo-slide,
+[data-photo-cover] .gh-photo-slide-link,
+[data-photo-cover] .gh-photo-slide picture,
+[data-photo-cover] .gh-photo-slide img {
+  height: auto;
+  aspect-ratio: auto;
+  flex: none;
+}
+
+[data-photo-cover] .gh-photo-slide {
+  width: 100%;
+}
+
+[data-photo-cover] .gh-photo-caption {
+  display: none;
+}
+
+@media (--from-mobile) {
   .gh-photo-grid {
-    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--spacing-3);
+  }
+  .gh-photo-card {
+    padding-bottom: var(--spacing-5);
   }
 }
 
 @media (min-width: 901px) {
   .gh-photo-grid {
-    grid-template-columns: repeat(6, 1fr);
-    grid-auto-rows: clamp(18rem, 34vw, 32rem);
-  }
-
-  .gh-photo-card {
-    grid-column: span 2;
-  }
-
-  .gh-photo-card:nth-child(7n + 1) {
-    grid-column: span 4;
-  }
-
-  .gh-photo-card:nth-child(7n + 6),
-  .gh-photo-card:nth-child(7n + 7) {
-    grid-column: span 3;
-  }
-
-  .gh-photo-card .gh-photo-media {
-    aspect-ratio: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--spacing-4);
   }
 }
 
@@ -129,6 +158,51 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.gh-photos-header .gh-archive-inner {
+  width: var(--gh-container-wide);
+  max-width: none;
+  margin-inline: auto;
+  gap: var(--spacing-4);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.gh-photos-header .gh-archive-title {
+  font-size: var(--font-size-5xl);
+  color: inherit;
+  margin: 0;
+}
+
+.gh-photos-header .gh-archive-meta {
+  font-size: var(--font-size-base);
+  margin: 0;
+}
+
+.gh-photos-header .gh-archive-meta,
+.gh-photo-card .gh-photo-count {
+  color: color-mix(in oklab, var(--color-text-primary) 76%, transparent);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gh-photos-header.gh-archive-header {
+  padding-block: var(--spacing-5) var(--spacing-4);
+  background-color: transparent;
+  margin-bottom: 0;
+}
+
+@media (--to-mobile) {
+  .gh-photos-header.gh-archive-header {
+    padding-block: var(--spacing-4) var(--spacing-3);
+  }
+  .gh-photos-header .gh-archive-title {
+    font-size: var(--font-size-4xl);
+  }
+}
+
 .gh-photo-controls {
   position: absolute;
   inset-inline: var(--spacing-3);
@@ -143,8 +217,18 @@
   display: none;
 }
 
-.gh-photo-controls > * {
+.gh-photo-controls > button {
   pointer-events: auto;
+}
+
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .gh-photo-media:not(:hover, :focus-within) .gh-photo-controls {
+    opacity: 0;
+  }
+
+  .gh-photo-media:not(:hover, :focus-within) .gh-photo-controls > button {
+    pointer-events: none;
+  }
 }
 
 .gh-photo-button {
@@ -155,7 +239,11 @@
   height: 2.75rem;
   border: 0;
   border-radius: var(--radius-full);
-  background-color: var(--color-background-inverted);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-background-inverted) 72%, transparent) 55%,
+    transparent 57%
+  );
   color: var(--color-background-body);
   cursor: pointer;
 }
@@ -171,25 +259,35 @@
 }
 
 .gh-photo-status {
-  padding: var(--spacing-1) var(--spacing-3);
+  padding: var(--spacing-1) var(--spacing-2);
   border-radius: var(--radius-full);
-  background-color: var(--color-background-inverted);
+  background-color: color-mix(in srgb, var(--color-background-inverted) 78%, transparent);
   color: var(--color-background-body);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .gh-photo-body {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-1) var(--spacing-4);
+  gap: var(--spacing-1) var(--spacing-3);
+}
+
+@media (--to-mobile) {
+  .gh-photo-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .gh-photo-title {
   margin: 0;
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-base);
+  line-height: 1.35;
+  font-weight: var(--font-weight-semibold);
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .gh-photo-title a {
@@ -197,8 +295,9 @@
   text-decoration: none;
 }
 
-.gh-photo-title a:hover {
+.gh-photo-card:hover .gh-photo-title a {
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .gh-photo-count {
@@ -209,25 +308,6 @@
 
 .gh-photo-count[hidden] {
   display: none;
-}
-
-/* Photo post page */
-.gh-photo-detail {
-  width: var(--gh-container-wide);
-  margin-inline: auto;
-  padding-bottom: var(--spacing-6);
-}
-
-.gh-photo-detail .gh-photo-media {
-  max-height: 80vh;
-}
-
-.gh-photo-detail .gh-photo-slide img {
-  object-fit: contain;
-}
-
-.gh-photo-detail .gh-photo-count {
-  margin-top: var(--spacing-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

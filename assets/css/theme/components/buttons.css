@@ -117,6 +117,18 @@
   transform: translate(-50%, 0);
 }
 
+.gh-header-actions .gh-icon-button[data-tooltip]::after {
+  top: calc(100% + var(--spacing-2));
+  bottom: auto;
+  right: 0;
+  left: auto;
+  transform: translateY(var(--spacing-1));
+}
+
+.gh-header-actions .gh-icon-button[data-tooltip]:is(:hover, :focus-visible)::after {
+  transform: translateY(0);
+}
+
 @media (--to-tablet) {
   .gh-icon-button[data-tooltip]::after {
     display: none;

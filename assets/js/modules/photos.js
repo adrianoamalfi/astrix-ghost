@@ -9,6 +9,8 @@
  * wheel scrolling are native (scroll-snap); the buttons and arrow keys scroll
  * the same track.
  */
+import { setupControls } from './photo-controls.js';
+
 const IMAGE_SELECTOR = '.kg-image-card img, .kg-gallery-image img';
 
 // Ghost serves one upload at several sizes (/content/images/size/w600/...):
@@ -42,6 +44,7 @@ export function extractImages(root, seen = new Set()) {
   const found = [];
   for (const img of root.querySelectorAll(IMAGE_SELECTOR)) {
     const key = imageKey(img.getAttribute('src'));
+    if (/^https?:\/\/[\w.-]+\.wikipedia\.org\/static\/apple-touch\//i.test(key)) continue;
     const duplicate = !key || seen.has(key);
     if (!duplicate) seen.add(key);
     found.push({
@@ -112,59 +115,6 @@ function countLabel(root, total) {
   return total === 1 ? root.dataset.countOne : root.dataset.countOther.replace('%', total);
 }
 
-function setupControls(root, track, slides) {
-  const controls = root.querySelector('[data-photo-controls]');
-  const prev = root.querySelector('[data-photo-prev]');
-  const next = root.querySelector('[data-photo-next]');
-  const status = root.querySelector('[data-photo-status]');
-  if (!controls || !prev || !next) return;
-
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const current = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
-
-  function update() {
-    const index = Math.min(Math.max(current(), 0), slides.length - 1);
-    prev.disabled = index === 0;
-    next.disabled = index === slides.length - 1;
-    status.textContent = root.dataset.statusLabel
-      .replace('{current}', index + 1)
-      .replace('{total}', slides.length);
-  }
-
-  function go(delta) {
-    const index = Math.min(Math.max(current() + delta, 0), slides.length - 1);
-    track.scrollTo({
-      left: index * track.clientWidth,
-      behavior: reduced.matches ? 'auto' : 'smooth',
-    });
-  }
-
-  let frame = 0;
-  track.addEventListener(
-    'scroll',
-    () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
-    },
-    { passive: true },
-  );
-  window.addEventListener('resize', update);
-  prev.addEventListener('click', () => go(-1));
-  next.addEventListener('click', () => go(1));
-  track.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    go(event.key === 'ArrowRight' ? 1 : -1);
-  });
-
-  track.tabIndex = 0;
-  track.setAttribute('role', 'group');
-  track.setAttribute('aria-roledescription', 'carousel');
-  track.setAttribute('aria-label', root.dataset.label || '');
-  controls.hidden = false;
-  update();
-}
-
 // Fold the editorial alt/caption of a body copy into the slide that already
 // shows the image. Returns false when both sides differ, so the copy must stay.
 function mergeIntoSlide(item, slide) {
@@ -206,6 +156,17 @@ function initSlider(root) {
 
   const items = source ? extractImages(source, seen) : [];
   const fresh = items.filter((item) => !item.duplicate);
+  if (root.closest('[data-photo-cover]')) {
+    const cover = track.querySelector('[data-photo-slide]');
+    if (!cover && fresh.length) track.replaceChildren(buildSlide(fresh[0], root));
+    const count = root.parentElement.querySelector('[data-photo-count]');
+    const total = Number(Boolean(cover)) + fresh.length;
+    if (count && total) {
+      count.textContent = countLabel(root, total);
+      count.hidden = false;
+    }
+    return;
+  }
   if (fresh.length) {
     track.querySelector('[data-photo-fallback]')?.remove();
     for (const item of fresh) {
@@ -223,7 +184,9 @@ function initSlider(root) {
   }
 
   const slides = [...track.querySelectorAll('[data-photo-slide]')];
-  const count = root.parentElement.querySelector('[data-photo-count]');
+  const count = (root.closest('.gh-photo-detail') || root.parentElement).querySelector(
+    '[data-photo-count]',
+  );
   if (count && slides.length) {
     count.textContent = countLabel(root, slides.length);
     count.hidden = false;
@@ -231,6 +194,24 @@ function initSlider(root) {
   if (slides.length > 1) setupControls(root, track, slides);
 }
 
-export function initPhotos() {
-  document.querySelectorAll('[data-photo-slider]').forEach(initSlider);
+export function initPhotos(scope = document) {
+  const back = scope.querySelector('.gh-photo-back');
+  if (back && document.referrer === back.href && history.length > 1) {
+    back.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.back();
+    });
+  }
+  scope.querySelectorAll('[data-photo-slider]').forEach(initSlider);
+  const grid = document.querySelector('.gh-photo-grid');
+  if (!grid || !window.ResizeObserver) return;
+  grid.dataset.columns = '';
+  const observer = new ResizeObserver((entries) => {
+    const unit = parseFloat(getComputedStyle(grid).gridAutoRows);
+    for (const { target } of entries) {
+      target.style.gridRowEnd = 'span ' + Math.ceil(target.getBoundingClientRect().height / unit);
+    }
+  });
+  scope.querySelectorAll('[data-photo-cover]').forEach((card) => observer.observe(card));
 }

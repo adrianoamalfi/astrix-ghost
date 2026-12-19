@@ -3,15 +3,16 @@
       the module moves out of the content; without JavaScript the body keeps
       them. Reserved posts only ever receive the content Ghost allows. --}}
 <article class="gh-article gh-photo-post {{post_class}}">
-    <header class="gh-article-header">
-        {{> "breadcrumbs"}}
-        <div class="gh-article-tag">
-            <a class="gh-tag-chip" href="{{@site.url}}/photos/">{{t "Photos"}}</a>
-        </div>
-        <h1 class="gh-article-title">{{title}}</h1>
-        {{#if custom_excerpt}}
-            <p class="gh-article-excerpt">{{custom_excerpt}}</p>
-        {{/if}}
+    <div class="gh-photo-detail">
+    <nav class="gh-photo-toolbar" aria-label="{{t "Photos"}}">
+        <a class="gh-photo-back" href="{{@site.url}}/photos/"><span aria-hidden="true">←</span> {{t "Photos"}}</a>
+        <span class="gh-photo-count" data-photo-count hidden></span>
+    </nav>
+    <figure class="gh-photo-stage">
+        {{> "photo-slider" detail=true}}
+    </figure>
+    <header class="gh-photo-heading">
+        <h1 class="gh-photo-heading-title">{{title}}</h1>
         <div class="gh-article-meta" data-astryx-metadata-list>
             <div class="gh-article-authors">
                 {{#foreach authors}}
@@ -21,11 +22,10 @@
             <span aria-hidden="true">·</span>
             <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
         </div>
+        {{#if custom_excerpt}}
+            <p class="gh-article-excerpt">{{custom_excerpt}}</p>
+        {{/if}}
     </header>
-
-    <div class="gh-photo-detail">
-        {{> "photo-slider" detail=true}}
-        <p class="gh-photo-count" data-photo-count hidden></p>
     </div>
 
     <div class="gh-article-layout" id="gh-article-layout">
@@ -45,6 +45,29 @@
             {{/if}}
         </div>
     </div>
+
+    <nav class="gh-series" aria-label="{{t "More posts"}}">
+        {{#get "posts" filter=(concat "published_at:>'" (date published_at format="YYYY-MM-DD HH:mm:ss" timezone="Etc/UTC") "'+id:-" id "+tag:hash-photos" separator="") order="published_at asc" limit="1" as |series|}}
+            {{#foreach series}}
+                <a class="gh-series-link" href="{{url}}" rel="prev">
+                    {{#if feature_image}}
+                        <img src="{{img_url feature_image size="s"}}" loading="lazy" decoding="async" alt="">
+                    {{/if}}
+                    <span><small><span aria-hidden="true">←</span> {{t "Previous gallery"}}</small>{{title}}</span>
+                </a>
+            {{/foreach}}
+        {{/get}}
+        {{#get "posts" filter=(concat "published_at:<'" (date published_at format="YYYY-MM-DD HH:mm:ss" timezone="Etc/UTC") "'+id:-" id "+tag:hash-photos" separator="") order="published_at desc" limit="1" as |series|}}
+            {{#foreach series}}
+                <a class="gh-series-link" href="{{url}}" rel="next">
+                    {{#if feature_image}}
+                        <img src="{{img_url feature_image size="s"}}" loading="lazy" decoding="async" alt="">
+                    {{/if}}
+                    <span><small>{{t "Next gallery"}} <span aria-hidden="true">→</span></small>{{title}}</span>
+                </a>
+            {{/foreach}}
+        {{/get}}
+    </nav>
 
     {{> "share"}}
 

@@ -15,7 +15,8 @@ export function initLightbox() {
   const contents = Array.from(document.querySelectorAll('.gh-content'));
   if (!contents.length) return;
 
-  const images = [];
+  const detail = document.querySelector('[data-photo-detail]');
+  const images = Array.from(detail?.querySelectorAll('[data-photo-slide] img') || []);
   contents.forEach((content) => {
     content
       .querySelectorAll('.kg-image-card img, .kg-gallery-image img, figure.kg-card img')
@@ -35,7 +36,7 @@ export function initLightbox() {
   // Group by nearest gallery card; standalone images are their own group.
   const groups = new Map();
   images.forEach((img) => {
-    const gallery = img.closest('.kg-gallery-card') || img;
+    const gallery = img.closest('.kg-gallery-card, [data-photo-detail]') || img;
     if (!groups.has(gallery)) groups.set(gallery, []);
     img.dataset.lbGroup = groups.size;
     groups.get(gallery).push(img);
@@ -72,15 +73,82 @@ export function initLightbox() {
   const closeBtn = overlay.querySelector('.gh-lightbox-close');
   const prevBtn = overlay.querySelector('.gh-lightbox-prev');
   const nextBtn = overlay.querySelector('.gh-lightbox-next');
+  const figure = bigImg.parentElement;
+  const zoom = document.createElement('button');
+  zoom.type = 'button';
+  zoom.className = 'gh-lightbox-zoom';
+  zoom.setAttribute('aria-label', zoomLabel);
+  const position = document.createElement('span');
+  position.className = 'gh-lightbox-position';
+  position.setAttribute('aria-live', 'polite');
+  overlay.append(position, zoom);
+  overlay.setAttribute('aria-label', detail?.dataset.title || zoomLabel);
+  bigImg.draggable = false;
 
   let group = [];
   let index = 0;
   let trigger = null;
+  let photo = false;
+  let enlarged = false;
+  function sizeZoom(x = 0.5, y = 0.5) {
+    if (!enlarged || !bigImg.naturalWidth) return;
+    const w = figure.clientWidth;
+    const h = figure.clientHeight;
+    const scale = 2 * Math.min(w / bigImg.naturalWidth, h / bigImg.naturalHeight);
+    const width = bigImg.naturalWidth * scale;
+    const height = bigImg.naturalHeight * scale;
+    bigImg.style.width = Math.max(w, width) + 'px';
+    bigImg.style.height = Math.max(h, height) + 'px';
+    figure.scrollLeft = (width - w) / 2 + (x - 0.5) * w;
+    figure.scrollTop = (height - h) / 2 + (y - 0.5) * h;
+  }
+  bigImg.addEventListener('load', () => sizeZoom());
+  window.addEventListener('resize', () => sizeZoom());
+  function setZoom(on, x = 0.5, y = 0.5) {
+    enlarged = on;
+    overlay.classList.toggle('is-enlarged', on);
+    zoom.textContent = on ? '1×' : '2×';
+    zoom.setAttribute('aria-pressed', String(on));
+    bigImg.style.width = bigImg.style.height = '';
+    if (on) sizeZoom(x, y);
+    else figure.scrollTo(0, 0);
+  }
+  zoom.addEventListener('click', () => setZoom(!enlarged));
+  let drag;
+  let moved = false;
+  bigImg.addEventListener('pointerdown', (event) => {
+    moved = false;
+    if (!enlarged || event.pointerType === 'touch') return;
+    drag = { x: event.clientX, y: event.clientY, left: figure.scrollLeft, top: figure.scrollTop };
+    bigImg.setPointerCapture(event.pointerId);
+  });
+  bigImg.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    const dx = drag.x - event.clientX;
+    const dy = drag.y - event.clientY;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    figure.scrollTo(drag.left + dx, drag.top + dy);
+  });
+  bigImg.addEventListener('lostpointercapture', () => {
+    drag = null;
+  });
+  bigImg.addEventListener('click', (event) => {
+    if (photo && !moved)
+      setZoom(!enlarged, event.offsetX / bigImg.width, event.offsetY / bigImg.height);
+  });
 
   function render() {
     const img = group[index];
-    bigImg.src = img.currentSrc || img.src;
-    const cap = img.getAttribute('alt') || '';
+    photo = Boolean(detail?.contains(img));
+    overlay.classList.toggle('is-photo', photo);
+    zoom.hidden = position.hidden = !photo;
+    position.textContent = photo ? `${index + 1} / ${group.length}` : '';
+    setZoom(false);
+    bigImg.src = photo ? img.dataset.photoKey || img.src : img.currentSrc || img.src;
+    bigImg.alt = img.alt;
+    const cap = photo
+      ? img.closest('[data-photo-slide]').querySelector('.gh-photo-caption')?.textContent || ''
+      : img.alt;
     caption.textContent = cap;
     caption.hidden = !cap;
     const many = group.length > 1;
@@ -134,7 +202,7 @@ export function initLightbox() {
       const dy = e.changedTouches[0].screenY - touchStartY;
       // Only treat mostly-horizontal moves past a threshold as swipes, so
       // vertical scrolls and taps (which close via the click handler) are left alone.
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+      if (!enlarged && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
     },
     { passive: true },
   );
@@ -145,6 +213,12 @@ export function initLightbox() {
   // trigger on close.
   document.addEventListener('keydown', (e) => {
     if (!overlay.open) return;
+    if (photo && !e.ctrlKey && !e.metaKey && ['+', '=', '-', '0'].includes(e.key)) {
+      e.preventDefault();
+      setZoom(e.key === '+' || e.key === '=');
+      return;
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.preventDefault();
     if (e.key === 'ArrowLeft') step(-1);
     else if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'Escape') close();
@@ -154,6 +228,10 @@ export function initLightbox() {
   // release the scroll lock and return focus to the trigger image.
   overlay.addEventListener('close', () => {
     document.body.classList.remove('has-lightbox-open');
-    if (trigger) trigger.focus();
+    if (photo) {
+      const track = detail.querySelector('[data-photo-track]');
+      track.scrollTo({ left: index * track.clientWidth, behavior: 'instant' });
+      group[index].focus({ preventScroll: true });
+    } else if (trigger) trigger.focus();
   });
 }
