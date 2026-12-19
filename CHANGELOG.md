@@ -3,6 +3,11 @@
 All notable changes to Astrix. Downloadable theme packages live on the
 [releases page](https://github.com/adrianoamalfi/astrix-ghost/releases).
 
+## 0.7.0 — Photos (unreleased)
+
+Posts tagged `#photos` have their own index and photo viewer. See
+`routes.example.yaml` for the optional collection setup.
+
 ## 0.6.1 — Build maintenance
 
 - Migrate the CSS build to cssnano 10 while preserving the theme's color, font and calculation settings.

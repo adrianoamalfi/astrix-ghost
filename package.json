@@ -1,7 +1,7 @@
 {
   "name": "astrix",
   "description": "A free, open-source Ghost CMS theme for image-led blogs, magazines, publishers, and membership sites.",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "license": "MIT",
   "author": {
     "name": "Adriano Amalfi",
@@ -205,6 +205,7 @@
     "smoke": "node scripts/smoke-routes.mjs",
     "smoke:recommendations": "node scripts/check-recommendations.mjs",
     "check:rendered": "node scripts/check-rendered.mjs",
+    "check:photos": "node scripts/check-photos.mjs",
     "check:tables": "node scripts/check-tables.mjs",
     "zip": "npm run check && mkdir -p dist && rm -f dist/astrix.zip && zip -r dist/astrix.zip . -x \"node_modules/*\" \"dist/*\" \"scripts/*\" \"test/*\" \"assets/css/theme/*\" \"assets/css/vendor/*\" \"assets/css/*.css\" \"assets/js/*\" \".git\" \".git/*\" \".claude/*\" \".playwright-cli/*\" \"output/*\" \"AGENTS.md\" \"VISUAL_QA.md\" \"PRODUCT.md\" \"DESIGN.md\" \".impeccable/*\" \".github/*\" \"docs/*\" \"demo/*\" \"CONTRIBUTING.md\" \"CODE_OF_CONDUCT.md\" \"SECURITY.md\" \"CHANGELOG.md\" \"postcss.config.cjs\" \"eslint.config.mjs\" \".prettierrc\" \".prettierignore\" \"vitest.config.*\" \"package-lock.json\" \"*.map\" \".DS_Store\" \"*/.DS_Store\" \".gitignore\"",
     "release": "npm run zip && node scripts/release-summary.mjs"

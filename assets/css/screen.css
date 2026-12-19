@@ -32,6 +32,7 @@
 @import 'theme/components/footer.css' layer(theme.components);
 @import 'theme/components/members.css' layer(theme.components);
 @import 'theme/components/pagination.css' layer(theme.components);
+@import 'theme/components/photos.css' layer(theme.components);
 @import 'theme/components/back-to-top.css' layer(theme.components);
 @import 'theme/components/external-links.css' layer(theme.components);
 
