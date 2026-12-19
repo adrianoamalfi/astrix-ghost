@@ -622,8 +622,8 @@ describe('v0.4.1 reader & a11y refinements', () => {
     expect(readFileSync('tag.hbs', 'utf8')).toContain(
       '{{#tag}}{{> "empty-state" name=name}}{{/tag}}',
     );
-    expect(readFileSync('author.hbs', 'utf8')).toContain(
-      '{{#author}}{{> "empty-state" name=name}}{{/author}}',
+    expect(readFileSync('author.hbs', 'utf8')).toMatch(
+      /{{#author}}\s*{{#get "posts"[^]*?{{else}}\s*{{> "empty-state" name=name}}\s*{{\/if}}/,
     );
   });
 });

@@ -11,3 +11,6 @@ VISUAL_QA.md
 demo/.env
 demo/seed/*.db
 .env
+
+# Local QA screenshots and seed scripts
+output/
