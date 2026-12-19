@@ -3,6 +3,11 @@
 All notable changes to Astrix. Downloadable theme packages live on the
 [releases page](https://github.com/adrianoamalfi/astrix-ghost/releases).
 
+## 0.6.1 — Build maintenance
+
+- Migrate the CSS build to cssnano 10 while preserving the theme's color, font and calculation settings.
+- Update Vite, esbuild, cross-spawn and source-map-js. The new CSS toolchain removes css-what from the dependency tree.
+
 ## 0.6.0 — Pulse collection and maintenance
 
 Adds an image-led Pulse collection index with the latest digest featured above

@@ -1,7 +1,7 @@
 {
   "name": "astrix",
   "description": "A free, open-source Ghost CMS theme for image-led blogs, magazines, publishers, and membership sites.",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "license": "MIT",
   "author": {
     "name": "Adriano Amalfi",
@@ -224,8 +224,8 @@
     "axe-core": "^4.14.0",
     "browser-sync": "^3.0.3",
     "concurrently": "^9.2.5",
-    "cssnano": "^7.0.6",
-    "esbuild": "^0.25.5",
+    "cssnano": "^10.1.1",
+    "esbuild": "^0.28.2",
     "eslint": "^10.14.0",
     "globals": "^17.14.0",
     "gscan": "^6.7.0",
